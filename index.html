@@ -725,7 +725,7 @@ function renderAvis(list){
 
   avisList.querySelectorAll('.avis-item').forEach((item, i) => {
     item.addEventListener('click', () => {
-      const a = list.find(x => x.id === item.dataset.id);
+      const a = list.find(x => String(x.id) === item.dataset.id);
       if(a) openAvisSheet(a, i + 1);
     });
   });
@@ -784,3 +784,4 @@ toggle.addEventListener('change', async () => {
 </script>
 </body>
 </html>
+
