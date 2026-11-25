@@ -514,6 +514,8 @@
 const SUPABASE_URL = 'https://alrcdwhyrgqqrfyxqklg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_AXSZBIjcBZbAVosgFccfYQ_dUVhaXa0';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const ADMIN_EMAIL = 'alexandrebossboss666@gmail.com';
+const isAdmin = u => !!u && String(u.email || '').toLowerCase() === ADMIN_EMAIL;
 
 const loginCard = document.getElementById('loginCard');
 const adminView = document.getElementById('adminView');
@@ -538,8 +540,10 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     msg.textContent = 'Renseigne ton email et ton mot de passe.';
     return;
   }
-  const { error } = await sb.auth.signInWithPassword({ email, password });
-  if(error){
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if(error || !isAdmin(data.user)){
+    // Un compte qui n'est pas l'admin est déconnecté aussitôt : il ne voit rien
+    if(!error) await sb.auth.signOut();
     msg.textContent = 'Identifiants incorrects.';
     return;
   }
@@ -778,10 +782,10 @@ toggle.addEventListener('change', async () => {
 (async () => {
   const { data } = await sb.auth.getSession();
   if(data && data.session){
-    showAdmin();
+    if(isAdmin(data.session.user)) showAdmin();
+    else await sb.auth.signOut();
   }
 })();
 </script>
 </body>
 </html>
-
