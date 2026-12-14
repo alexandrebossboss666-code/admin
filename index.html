@@ -16,6 +16,8 @@
     --accent-dark:#e8a04f;
     --red:#F5BFBF;
     --red-text:#5c2b2b;
+    --blue:#BFD4F5;
+    --blue-text:#1c3a5c;
     --purple:#D9BFF5;
     --purple-text:#4a2b5c;
     --ink:#26261f;
@@ -234,6 +236,13 @@
     margin-top:4px;
     letter-spacing:0.05em;
   }
+
+  /* Bilans : expert = rouge (par défaut), normal = bleu de même intensité */
+  .bilan-item.normal{
+    background:var(--blue);
+    color:var(--blue-text);
+  }
+  .bilan-item.normal .sub{ color:#3a5a7a; }
 
   @media (max-width:760px){
     body.admin-mode{ padding:80px 16px 40px; }
@@ -587,8 +596,10 @@ function renderBilans(list){
     bilanList.innerHTML = '<p class="bilan-empty">Aucun bilan pour le moment.</p>';
     return;
   }
-  bilanList.innerHTML = list.map(b => `
-    <div class="bilan-item" data-code="${b.code}">
+  // Les bilans expert toujours en haut, les bilans normal en dessous (ordre par date conservé dans chaque groupe)
+  const sorted = [...list].sort((a, b) => (b.mode === 'expert') - (a.mode === 'expert'));
+  bilanList.innerHTML = sorted.map(b => `
+    <div class="bilan-item ${b.mode === 'expert' ? 'expert' : 'normal'}" data-code="${b.code}">
       <span class="trash" data-del="${b.code}" title="Supprimer">🗑</span>
       ${escapeHtml(b.prenom)} ${escapeHtml(b.nom)}
       <span class="sub">${escapeHtml(b.code)}</span>
